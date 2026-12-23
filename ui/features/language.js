@@ -22,7 +22,7 @@ const languageFeature = {
   sync({ controls }) {
     const next = nextLanguage()
     controls.toggle.textContent = next === "en" ? "EN" : "中文"
-    const label = t(next === "en" ? "switchToEnglish" : "switchToChinese")
+    const label = next === "en" ? t("switchToEnglish") : t("switchToChinese")
     controls.toggle.setAttribute("aria-label", label)
     controls.toggle.setAttribute("title", label)
     controls.toggle.setAttribute("lang", next === "en" ? "en" : "zh-CN")

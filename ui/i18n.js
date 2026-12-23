@@ -9,8 +9,8 @@
  * JavaScript asks for a key through `t()`. Placeholders in a template are
  * `{name}` and are filled from the optional second argument.
  */
-const MESSAGES = {
-  zh: {
+const MESSAGES = Object.freeze({
+  zh: Object.freeze({
     sub: "输入任意字符串，生成一个独一无二的 GitHub 风格头像。",
     previewTitle: "头像预览",
     canvasAria: "生成的 GitHub 风格头像",
@@ -49,8 +49,8 @@ const MESSAGES = {
     statusPngUnsupported: "当前浏览器不支持复制 PNG 图片",
     statusImageCopied: "已复制图片到剪贴板",
     statusImageCopyFailed: "复制图片失败，请尝试下载",
-  },
-  en: {
+  }),
+  en: Object.freeze({
     sub: "Enter any string to generate a one-of-a-kind GitHub-style avatar.",
     previewTitle: "Avatar Preview",
     canvasAria: "Generated GitHub-style avatar",
@@ -89,8 +89,8 @@ const MESSAGES = {
     statusPngUnsupported: "This browser does not support copying PNG images.",
     statusImageCopied: "Copied image to clipboard",
     statusImageCopyFailed: "Could not copy the image. Try downloading instead.",
-  },
-}
+  }),
+})
 
 const LANGUAGES = Object.freeze(["zh", "en"])
 const DOCUMENT_LANGS = Object.freeze({ zh: "zh-CN", en: "en" })
@@ -199,6 +199,7 @@ function subscribeLanguage(listener) {
 export {
   LANGUAGES,
   LANGUAGE_STORAGE_KEY,
+  MESSAGES,
   t,
   getLanguage,
   nextLanguage,
