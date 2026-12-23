@@ -94,8 +94,49 @@ const MESSAGES = {
 
 const LANGUAGES = Object.freeze(["zh", "en"])
 const DOCUMENT_LANGS = Object.freeze({ zh: "zh-CN", en: "en" })
+const LANGUAGE_STORAGE_KEY = "github-avatar-language"
 
-let current = "zh"
+/**
+ * The saved choice, if storage is available and holds a supported language.
+ * Storage can be blocked (private mode, disabled cookies), so a failure reads
+ * as "no preference" rather than breaking the toggle.
+ */
+function readStoredLanguage() {
+  if (typeof window === "undefined") return null
+  try {
+    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    return LANGUAGES.includes(saved) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * First visit: Chinese for a Chinese browser locale, English for every other
+ * one. The check needs a browser window, so a DOM-less runtime falls back to
+ * Chinese, the same default as the markup.
+ */
+function detectBrowserLanguage() {
+  if (typeof window === "undefined") return "zh"
+  const preferred = window.navigator?.languages?.[0] ?? window.navigator?.language ?? ""
+  if (typeof preferred !== "string" || preferred === "") return "zh"
+  return preferred.toLowerCase().startsWith("zh") ? "zh" : "en"
+}
+
+function resolveInitialLanguage() {
+  return readStoredLanguage() ?? detectBrowserLanguage()
+}
+
+function persistLanguage(language) {
+  if (typeof window === "undefined") return
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  } catch {
+    // The choice still applies for this page load when storage is unavailable.
+  }
+}
+
+let current = resolveInitialLanguage()
 const listeners = new Set()
 
 /** Translate a key, filling `{name}` placeholders from `vars`. */
@@ -143,6 +184,7 @@ function applyLanguage() {
 function setLanguage(language) {
   if (!LANGUAGES.includes(language)) return current
   current = language
+  persistLanguage(language)
   applyLanguage()
   for (const listener of listeners) listener(current)
   return current
@@ -156,6 +198,7 @@ function subscribeLanguage(listener) {
 
 export {
   LANGUAGES,
+  LANGUAGE_STORAGE_KEY,
   t,
   getLanguage,
   nextLanguage,

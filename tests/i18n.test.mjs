@@ -82,3 +82,98 @@ test("subscribers are notified on change, can unsubscribe, and unknown languages
 
   i18n.setLanguage("zh")
 })
+
+/** Install a browser-like window for a fresh i18n module instance. */
+function installWindow({ stored = null, languages = ["en-US"], throwOnRead = false, throwOnWrite = false } = {}) {
+  const writes = []
+  globalThis.window = {
+    navigator: { language: languages[0] ?? "", languages },
+    localStorage: {
+      getItem: () => {
+        if (throwOnRead) throw new Error("storage blocked")
+        return stored
+      },
+      setItem: (key, value) => {
+        if (throwOnWrite) throw new Error("storage blocked")
+        writes.push([key, value])
+      },
+    },
+  }
+  return writes
+}
+
+test("a stored preference wins over the browser language", async () => {
+  installWindow({ stored: "zh", languages: ["en-US"] })
+  try {
+    const fresh = await import("../ui/i18n.js?stored-zh=1")
+    assert.equal(fresh.getLanguage(), "zh")
+  } finally {
+    delete globalThis.window
+  }
+})
+
+test("without a stored preference the browser language picks the starting copy", async () => {
+  installWindow({ stored: null, languages: ["en-GB"] })
+  try {
+    const fresh = await import("../ui/i18n.js?browser-en=1")
+    assert.equal(fresh.getLanguage(), "en")
+  } finally {
+    delete globalThis.window
+  }
+
+  installWindow({ stored: null, languages: ["zh-TW"] })
+  try {
+    const fresh = await import("../ui/i18n.js?browser-zh=1")
+    assert.equal(fresh.getLanguage(), "zh")
+  } finally {
+    delete globalThis.window
+  }
+
+  installWindow({ stored: null, languages: ["fr-FR"] })
+  try {
+    const fresh = await import("../ui/i18n.js?browser-fr=1")
+    assert.equal(fresh.getLanguage(), "en", "a non-Chinese locale falls back to English")
+  } finally {
+    delete globalThis.window
+  }
+})
+
+test("an unsupported stored value and blocked storage fall back to the browser language", async () => {
+  installWindow({ stored: "fr", languages: ["zh-CN"] })
+  try {
+    const fresh = await import("../ui/i18n.js?stored-fr=1")
+    assert.equal(fresh.getLanguage(), "zh")
+  } finally {
+    delete globalThis.window
+  }
+
+  installWindow({ stored: "en", languages: ["zh-CN"], throwOnRead: true })
+  try {
+    const fresh = await import("../ui/i18n.js?storage-read-blocked=1")
+    assert.equal(fresh.getLanguage(), "zh")
+  } finally {
+    delete globalThis.window
+  }
+})
+
+test("switching language persists the choice and survives blocked storage", async () => {
+  const writes = installWindow({ stored: null, languages: ["zh-CN"] })
+  try {
+    const fresh = await import("../ui/i18n.js?persist=1")
+    fresh.setLanguage("en")
+    assert.deepEqual(writes, [[i18n.LANGUAGE_STORAGE_KEY, "en"]])
+    fresh.setLanguage("zh")
+    assert.deepEqual(writes.at(-1), [i18n.LANGUAGE_STORAGE_KEY, "zh"])
+  } finally {
+    delete globalThis.window
+  }
+
+  installWindow({ stored: null, languages: ["zh-CN"], throwOnWrite: true })
+  try {
+    const fresh = await import("../ui/i18n.js?persist-blocked=1")
+    assert.equal(fresh.setLanguage("en"), "en", "a failed write must not break the toggle")
+    assert.equal(fresh.getLanguage(), "en")
+  } finally {
+    delete globalThis.window
+  }
+})
