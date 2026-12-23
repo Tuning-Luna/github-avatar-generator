@@ -164,7 +164,9 @@ async function download() {
     link.download = `identicon-${state.renderedName || "blank"}.png`
     link.href = url
     link.click()
-    URL.revokeObjectURL(url)
+    // Revoking in the same task can cancel the download in Safari; release the
+    // blob URL once the browser has had a turn to start it.
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
     setStatus("statusDownloadStarted", "success")
     return true
   } catch (error) {
