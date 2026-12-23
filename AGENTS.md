@@ -12,7 +12,7 @@ main.js (entry — form and button bindings, mounts the settings, init render)
   → ui/elements.js   (DOM refs the app shell owns)
   → ui/handlers.js   (generation state, feedback, actions)
     → ui/export.js     (shared border composition and PNG blobs)
-    → core/drawer.js  (drawIdenticon, roundRect; owns the palette and the mark lift)
+    → core/drawer.js  (drawIdenticon; owns the palette and the mark lift)
       → core/config.js  (GRID=5, CELL=200, SIZE=1000, border 0..500, default 80)
       → core/pattern.js (family tables and per-cell fill probabilities)
       → utils/color.js  (hslToRgb, contrastRatio)
@@ -80,7 +80,5 @@ Stylesheets (all in styles/, linked in index.html in cascade order)
 
 ## Codebase quirks
 - All app files use `// @ts-nocheck`; TypeScript is not configured.
-- `roundRect` is defined in `core/drawer.js` but is not currently used by the renderer, and `BORDER_RADIUS` in `core/config.js` is exported but imported nowhere. Both pre-date the settings registry.
 - PNG is the only export format; there are no history, persistence, theme, resolution, or live-generation controls. The three switches in the settings row are the whole render/export settings surface; the header also carries the language toggle and the GitHub repository link. The language preference is the only value persisted across reloads.
-- `ui/handlers.js` exports `state` for inspection, but nothing imports it.
 - The reference design system has no runtime role in this app and must not become an application dependency.

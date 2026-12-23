@@ -3,7 +3,6 @@
 const GRID = 5
 const CELL = 200 // Fixed cell size; canvas is always GRID×CELL = 1000px
 const SIZE = GRID * CELL // 1000
-const BORDER_RADIUS = 48
 const HALF_GRID = Math.ceil(GRID / 2) // 3
 
 // Export border. The composed PNG is SIZE + 2 × width per edge, so the default
@@ -30,7 +29,6 @@ export {
   GRID,
   CELL,
   SIZE,
-  BORDER_RADIUS,
   HALF_GRID,
   BORDER_MIN,
   BORDER_MAX,

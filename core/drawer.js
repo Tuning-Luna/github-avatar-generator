@@ -33,26 +33,6 @@ function legibleMark(hue, sat, lig, background) {
 }
 
 /**
- * Trace a rounded rectangle.
- * @param {CanvasRenderingContext2D} ctx
- * @param {number} x @param {number} y @param {number} w @param {number} h @param {number} r
- */
-function roundRect(ctx, x, y, w, h, r) {
-  // Use native roundRect if available (better performance)
-  if (ctx.roundRect) {
-    ctx.roundRect(x, y, w, h, r)
-  } else {
-    ctx.beginPath()
-    ctx.moveTo(x + r, y)
-    ctx.arcTo(x + w, y, x + w, y + h, r)
-    ctx.arcTo(x + w, y + h, x, y + h, r)
-    ctx.arcTo(x, y + h, x, y, r)
-    ctx.arcTo(x, y, x + w, y, r)
-    ctx.closePath()
-  }
-}
-
-/**
  * Render an identicon for `text` onto `canvas`.
  * Canvas dimensions are fixed to GRID x CELL internally.
  * @param {string} text
@@ -132,4 +112,4 @@ async function drawIdenticon(text, canvas, options = {}) {
   return bg
 }
 
-export { drawIdenticon, roundRect }
+export { drawIdenticon }

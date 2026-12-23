@@ -243,5 +243,4 @@ export {
   copyName,
   copyImage,
   refreshLanguage,
-  state,
 }
