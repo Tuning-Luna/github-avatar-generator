@@ -27,11 +27,10 @@ const languageFeature = {
     controls.toggle.setAttribute("title", label)
     controls.toggle.setAttribute("lang", next === "en" ? "en" : "zh-CN")
   },
-  onChange({ syncAll }) {
+  onChange() {
+    // The host syncs every feature after onChange, so readouts that compose
+    // text (the border hint and aria-valuetext) follow in the same pass.
     setLanguage(nextLanguage())
-    // Re-run every feature's sync so readouts that compose text (the border
-    // hint and aria-valuetext) are rewritten in the new language.
-    syncAll()
   },
 }
 

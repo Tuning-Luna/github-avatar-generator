@@ -24,8 +24,6 @@ globalThis.document = {
   querySelectorAll: (selector) => bySelector.get(selector) ?? [],
 }
 
-const i18n = await import("../ui/i18n.js")
-
 function installMarkup() {
   bySelector.clear()
   const nodes = {
@@ -41,6 +39,11 @@ function installMarkup() {
   return nodes
 }
 
+// Collected once by the module, so the markup has to exist before the first
+// applyLanguage() call.
+const nodes = installMarkup()
+const i18n = await import("../ui/i18n.js")
+
 test("Chinese is the default and placeholders are interpolated", () => {
   i18n.setLanguage("zh")
   assert.equal(i18n.getLanguage(), "zh")
@@ -51,7 +54,6 @@ test("Chinese is the default and placeholders are interpolated", () => {
 })
 
 test("switching to English rewrites text, placeholder, aria-label and title", () => {
-  const nodes = installMarkup()
   i18n.setLanguage("en")
 
   assert.equal(document.documentElement.lang, "en")
@@ -65,7 +67,6 @@ test("switching to English rewrites text, placeholder, aria-label and title", ()
 })
 
 test("subscribers are notified on change, can unsubscribe, and unknown languages are ignored", () => {
-  installMarkup()
   const seen = []
   const unsubscribe = i18n.subscribeLanguage((language) => seen.push(language))
 
@@ -81,6 +82,27 @@ test("subscribers are notified on change, can unsubscribe, and unknown languages
   assert.equal(document.documentElement.lang, "en")
 
   i18n.setLanguage("zh")
+})
+
+test("static bindings are collected once and reused across switches", async () => {
+  let queries = 0
+  const original = globalThis.document.querySelectorAll
+  globalThis.document.querySelectorAll = (selector) => {
+    queries += 1
+    return original(selector)
+  }
+  try {
+    const fresh = await import("../ui/i18n.js?cached-bindings=1")
+    fresh.setLanguage("en")
+    const afterFirstApply = queries
+    assert.ok(afterFirstApply > 0, "the first apply must collect the bindings")
+    fresh.setLanguage("zh")
+    fresh.setLanguage("en")
+    assert.equal(queries, afterFirstApply, "later switches must reuse the collected bindings")
+  } finally {
+    globalThis.document.querySelectorAll = original
+    i18n.setLanguage("zh")
+  }
 })
 
 /** Install a browser-like window for a fresh i18n module instance. */

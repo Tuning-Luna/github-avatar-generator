@@ -95,8 +95,10 @@ function syncAll() {
 }
 
 function handleChange(feature) {
-  syncAll()
+  // The feature reacts first, then every feature syncs once: state rewritten by
+  // onChange (the language toggle's copy) is picked up in the same pass.
   feature.onChange?.(contexts.get(feature.id))
+  syncAll()
 }
 
 /**

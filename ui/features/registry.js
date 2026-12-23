@@ -34,15 +34,17 @@
  *   renderOptions(ctx)  Merged into the options object handed to the renderer.
  *   exportOptions(ctx)  Merged into the options object handed to the exporter.
  *   sync(ctx)           Puts this feature's own controls into the state its
- *                       values and `ctx.loading` imply. Called on mount, after
- *                       any change, and whenever loading changes, because a
- *                       single path cannot disagree with itself the way several
- *                       can. A setting that does not affect the render — a
- *                       border, say — simply ignores `ctx.loading` rather than
- *                       being locked out during one.
- *   onChange(ctx)       Extra reaction to this feature's own change; `sync` has
- *                       already run by then. Omit it when syncing is all that
- *                       is needed.
+ *                       values and `ctx.loading` imply. Called on mount, once
+ *                       after each change (after `onChange`), and whenever
+ *                       loading changes, because a single path cannot disagree
+ *                       with itself the way several can. A setting that does
+ *                       not affect the render — a border, say — simply ignores
+ *                       `ctx.loading` rather than being locked out during one.
+ *   onChange(ctx)       Extra reaction to this feature's own change. Runs before
+ *                       the post-change `syncAll`, so state it changes (the
+ *                       language toggle rewriting copy) is picked up by every
+ *                       feature in the same pass. Omit it when syncing is all
+ *                       that is needed.
  *
  * Every hook is optional, and `ctx` carries
  * `{ ui, controls, elements, loading, rerender, syncAll }`.

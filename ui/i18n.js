@@ -158,22 +158,36 @@ function nextLanguage() {
   return current === "zh" ? "en" : "zh"
 }
 
+const STATIC_BINDINGS = Object.freeze([
+  { selector: "[data-i18n]", attribute: null },
+  { selector: "[data-i18n-placeholder]", attribute: "placeholder" },
+  { selector: "[data-i18n-aria-label]", attribute: "aria-label" },
+  { selector: "[data-i18n-title]", attribute: "title" },
+])
+
+let staticBindings = null
+
+function collectStaticBindings() {
+  const bindings = []
+  for (const { selector, attribute } of STATIC_BINDINGS) {
+    const keyAttribute = selector.slice(1, -1)
+    for (const element of document.querySelectorAll(selector)) {
+      bindings.push({ element, attribute, key: element.getAttribute(keyAttribute) })
+    }
+  }
+  return bindings
+}
+
 /** Write the current language into the static markup. */
 function applyLanguage() {
   if (typeof document === "undefined") return
   document.documentElement.lang = DOCUMENT_LANGS[current]
-
-  for (const element of document.querySelectorAll("[data-i18n]")) {
-    element.textContent = t(element.getAttribute("data-i18n"))
-  }
-  for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
-    element.setAttribute("placeholder", t(element.getAttribute("data-i18n-placeholder")))
-  }
-  for (const element of document.querySelectorAll("[data-i18n-aria-label]")) {
-    element.setAttribute("aria-label", t(element.getAttribute("data-i18n-aria-label")))
-  }
-  for (const element of document.querySelectorAll("[data-i18n-title]")) {
-    element.setAttribute("title", t(element.getAttribute("data-i18n-title")))
+  // The markup is static, so the nodes each key binds to are collected once.
+  staticBindings ??= collectStaticBindings()
+  for (const { element, attribute, key } of staticBindings) {
+    const text = t(key)
+    if (attribute) element.setAttribute(attribute, text)
+    else element.textContent = text
   }
 }
 
