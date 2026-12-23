@@ -26,6 +26,7 @@ const MARKUP = {
   "#btnDownload": "button",
   "#btnCopyName": "button",
   "#btnCopyImage": "button",
+  "#langToggle": "button",
   "#whiteBorder": "checkbox",
   "#symmetric": "checkbox",
   "#invertBackground": "checkbox",
@@ -75,8 +76,11 @@ function installDom() {
     byId.set(selector.slice(1), element)
   }
   globalThis.document = {
+    documentElement: { lang: "" },
     getElementById: (id) => byId.get(id) ?? null,
     querySelector: (selector) => bySelector.get(selector) ?? null,
+    // The stub carries no data-i18n markup; i18n tests cover the static copy.
+    querySelectorAll: () => [],
   }
   return bySelector
 }
@@ -236,10 +240,33 @@ test("a render in flight locks the settings that would change the render, and no
   assert.equal(el("#invertBackground").disabled, true, "the palette switch must lock too")
   assert.equal(el("#whiteBorder").disabled, false, "an export setting stays usable")
   assert.equal(el("#borderWidth").disabled, false)
+  assert.equal(el("#langToggle").disabled, false, "the language toggle stays usable")
 
   host.syncFeatures(false)
   assert.equal(el("#symmetric").disabled, false)
   assert.equal(el("#invertBackground").disabled, false)
+})
+
+test("the language toggle switches the interface copy without re-rendering", () => {
+  const before = renders
+  assert.equal(document.documentElement.lang, "zh-CN")
+  assert.equal(el("#langToggle").textContent, "EN")
+  assert.equal(el("#langToggle").attribute("aria-label"), "切换到英文")
+  assert.equal(el("#borderHint").textContent, "导出尺寸 1160 × 1160px")
+
+  el("#langToggle").fire("click")
+  assert.equal(document.documentElement.lang, "en")
+  assert.equal(el("#langToggle").textContent, "中文")
+  assert.equal(el("#langToggle").attribute("aria-label"), "Switch to Chinese")
+  assert.equal(el("#borderHint").textContent, "Export size 1160 × 1160px")
+  assert.equal(el("#borderWidth").attribute("aria-valuetext"), "80px, export size 1160 × 1160px")
+  assert.equal(renders, before, "switching language must not re-render")
+
+  el("#langToggle").fire("click")
+  assert.equal(document.documentElement.lang, "zh-CN")
+  assert.equal(el("#langToggle").textContent, "EN")
+  assert.equal(el("#borderHint").textContent, "导出尺寸 1160 × 1160px")
+  assert.equal(renders, before)
 })
 
 test("a feature whose markup is missing fails at mount, naming the selector", async () => {

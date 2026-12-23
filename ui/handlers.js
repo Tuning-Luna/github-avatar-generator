@@ -16,20 +16,34 @@ import {
 import { drawIdenticon } from "../core/drawer.js"
 import { canvasToBlob, getExportCanvas } from "./export.js"
 import { exportOptions, renderOptions, syncFeatures } from "./features/host.js"
+import { t } from "./i18n.js"
 import { SAMPLE_NAMES } from "./sample-names.js"
 
 const state = {
   renderedName: null,
   backgroundColor: null,
   busy: false,
+  // The last status message is kept as a key so a language switch can rewrite
+  // it without losing which message is on screen.
+  status: null,
 }
 
 let pendingRender = null
 let focusRestore = null
 
-function setStatus(message, type = "") {
-  status.textContent = message
+function setStatus(key, type = "", vars) {
+  state.status = { key, type, vars }
+  status.textContent = t(key, vars)
   status.dataset.state = type
+}
+
+/** Rewrite the handler-owned text after the interface language changes. */
+function refreshLanguage() {
+  if (state.status) status.textContent = t(state.status.key, state.status.vars)
+  if (state.renderedName === null) return
+  const label = state.renderedName || t("blank")
+  nameLabel.textContent = label
+  canvas.setAttribute("aria-label", t("canvasAvatarLabel", { label }))
 }
 
 function setLoading(on) {
@@ -63,15 +77,15 @@ function commitRender(stagingCanvas, name, backgroundColor) {
   if (!context) throw new Error("Unable to display the generated avatar.")
   context.drawImage(stagingCanvas, 0, 0)
 
-  const label = name || "（空白）"
+  const label = name || t("blank")
   state.renderedName = name
   state.backgroundColor = backgroundColor
 
   nameLabel.textContent = label
   nameLabel.classList.toggle("active", true)
   canvasFrame.style.setProperty("--avatar-bg", backgroundColor)
-  canvas.setAttribute("aria-label", `生成的像素头像：${label}`)
-  setStatus("生成完毕", "success")
+  canvas.setAttribute("aria-label", t("canvasAvatarLabel", { label }))
+  setStatus("statusDone", "success")
 }
 
 /** Render into a detached canvas, then publish all related state together. */
@@ -83,7 +97,7 @@ async function renderFor(name) {
   const stagingCanvas = document.createElement("canvas")
 
   setLoading(true)
-  setStatus("正在生成…")
+  setStatus("statusGenerating")
 
   try {
     const backgroundColor = await drawIdenticon(name || " ", stagingCanvas, renderOptions())
@@ -93,7 +107,7 @@ async function renderFor(name) {
   } catch (error) {
     console.error("Avatar generation failed:", error)
     if (pendingRender === renderId) {
-      setStatus("生成失败，请重试", "error")
+      setStatus("statusFailed", "error")
     }
     return false
   } finally {
@@ -139,7 +153,7 @@ function currentExportCanvas() {
 async function download() {
   const exportCanvas = currentExportCanvas()
   if (!exportCanvas) {
-    setStatus("请先生成头像", "error")
+    setStatus("statusNeedAvatar", "error")
     return false
   }
 
@@ -151,29 +165,29 @@ async function download() {
     link.href = url
     link.click()
     URL.revokeObjectURL(url)
-    setStatus("已开始下载", "success")
+    setStatus("statusDownloadStarted", "success")
     return true
   } catch (error) {
     console.error("PNG download failed:", error)
-    setStatus("导出图片失败，请重试", "error")
+    setStatus("statusDownloadFailed", "error")
     return false
   }
 }
 
 async function copyName() {
   if (!state.renderedName) {
-    setStatus("没有可复制的字符串", "error")
+    setStatus("statusNothingToCopy", "error")
     return false
   }
 
   try {
     if (!navigator.clipboard?.writeText) throw new Error("Text clipboard is unavailable.")
     await navigator.clipboard.writeText(state.renderedName)
-    setStatus("已复制字符串到剪贴板", "success")
+    setStatus("statusNameCopied", "success")
     return true
   } catch (error) {
     console.error("String copy failed:", error)
-    setStatus("复制字符串失败，请手动复制", "error")
+    setStatus("statusNameCopyFailed", "error")
     return false
   }
 }
@@ -181,12 +195,12 @@ async function copyName() {
 async function copyImage() {
   const exportCanvas = currentExportCanvas()
   if (!exportCanvas) {
-    setStatus("请先生成头像", "error")
+    setStatus("statusNeedAvatar", "error")
     return false
   }
 
   if (!window.isSecureContext || !navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
-    setStatus("当前环境不支持复制图片，请直接下载", "error")
+    setStatus("statusImageCopyUnsupported", "error")
     return false
   }
 
@@ -201,18 +215,18 @@ async function copyImage() {
   }
 
   if (!pngSupported) {
-    setStatus("当前浏览器不支持复制 PNG 图片", "error")
+    setStatus("statusPngUnsupported", "error")
     return false
   }
 
   try {
     const blobPromise = canvasToBlob(exportCanvas)
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })])
-    setStatus("已复制图片到剪贴板", "success")
+    setStatus("statusImageCopied", "success")
     return true
   } catch (error) {
     console.error("Image copy failed:", error)
-    setStatus("复制图片失败，请尝试下载", "error")
+    setStatus("statusImageCopyFailed", "error")
     return false
   }
 }
@@ -226,5 +240,6 @@ export {
   download,
   copyName,
   copyImage,
+  refreshLanguage,
   state,
 }

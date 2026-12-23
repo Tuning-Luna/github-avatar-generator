@@ -11,3 +11,4 @@
 - **Random Generator** - Quick random name with number suffix
 - **Responsive** - Works with keyboard, mobile widths, and short landscape viewports
 - **Accessible feedback** - Labeled input, named canvas, and visible status messages
+- **Chinese / English UI** - Switch the whole interface between Chinese and English from the header button, including status messages, input placeholder, and accessible labels; the GitHub icon link next to it opens the repository source

@@ -23,40 +23,54 @@
 
   <main class="wrap">
     <header class="header">
-      <span class="eyebrow">SHA-256 · IDENTICON</span>
+      <div class="header-bar">
+        <span class="eyebrow">SHA-256 · IDENTICON</span>
+        <div class="header-actions">
+          <button class="icon-btn lang-toggle" id="langToggle" type="button" aria-label="切换到英文" title="切换到英文">EN</button>
+          <a class="icon-btn github-link" id="githubLink" href="https://github.com/Tuning-Luna/github-avatar-generator"
+            target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上查看源码" title="在 GitHub 上查看源码"
+            data-i18n-aria-label="githubLinkLabel" data-i18n-title="githubLinkLabel">
+            <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
+              <path fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+          </a>
+        </div>
+      </div>
       <h1 class="title">GitHub Avatar <em>Generator</em></h1>
-      <p class="sub">输入任意字符串，生成一个独一无二的 GitHub 风格头像。</p>
+      <p class="sub" data-i18n="sub">输入任意字符串，生成一个独一无二的 GitHub 风格头像。</p>
     </header>
 
     <div class="workspace">
       <figure class="panel preview-panel" aria-labelledby="previewTitle">
         <figcaption class="panel-heading" id="previewTitle">
-          <b>头像预览</b>
+          <b data-i18n="previewTitle">头像预览</b>
         </figcaption>
         <div class="preview-cap">
           <div class="preview-frame has-border" id="previewFrame">
-            <canvas id="cv" width="1000" height="1000" role="img" aria-label="生成的 GitHub 风格头像"></canvas>
+            <canvas id="cv" width="1000" height="1000" role="img" aria-label="生成的 GitHub 风格头像"
+              data-i18n-aria-label="canvasAria" data-i18n="canvasFallback"></canvas>
           </div>
         </div>
-        <p class="name-label" id="nameLabel">尚未生成</p>
+        <p class="name-label" id="nameLabel" data-i18n="notGenerated">尚未生成</p>
 
-        <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true">正在生成…</p>
+        <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true" data-i18n="statusGenerating">正在生成…</p>
       </figure>
 
-      <section class="panel controls-panel" aria-label="头像生成与导出控制">
+      <section class="panel controls-panel" aria-label="头像生成与导出控制" data-i18n-aria-label="controlsAria">
         <form class="control-section" id="generationForm">
           <div>
-            <h2 class="section-title" id="seedTitle">输入种子</h2>
+            <h2 class="section-title" id="seedTitle" data-i18n="seedTitle">输入种子</h2>
           </div>
           <div class="input-row">
             <input type="text" id="nameInput" placeholder="仓库名、用户名或任意文字" autocomplete="off" spellcheck="false"
-              aria-labelledby="seedTitle" />
+              aria-labelledby="seedTitle" data-i18n-placeholder="seedPlaceholder" />
             <button class="btn btn-generate" id="btnGenerate" type="submit">
-              <span class="btn-label">生成头像</span>
+              <span class="btn-label" data-i18n="generate">生成头像</span>
             </button>
           </div>
           <button class="btn btn-random" id="btnRandom" type="button">
-            <span class="btn-label">随机生成</span>
+            <span class="btn-label" data-i18n="random">随机生成</span>
           </button>
         </form>
 
@@ -71,19 +85,19 @@
              The `checked` and numeric attributes are static pre-JS baselines that
              keep the controls usable before modules run; the feature modules are
              the authoritative JS source and re-apply them on load. -->
-        <section class="control-section" aria-label="设置与导出">
+        <section class="control-section" aria-label="设置与导出" data-i18n-aria-label="settingsAria">
           <div class="switch-row">
             <label class="switch-label" for="whiteBorder">
               <input type="checkbox" id="whiteBorder" role="switch" checked />
-              <span>添加边框</span>
+              <span data-i18n="borderToggle">添加边框</span>
             </label>
             <label class="switch-label" for="symmetric">
               <input type="checkbox" id="symmetric" role="switch" checked />
-              <span>左右对称</span>
+              <span data-i18n="symmetryToggle">左右对称</span>
             </label>
             <label class="switch-label" for="invertBackground">
               <input type="checkbox" id="invertBackground" role="switch" />
-              <span>更改背景色</span>
+              <span data-i18n="backgroundToggle">更改背景色</span>
             </label>
           </div>
           <!-- Stays in place whether or not 添加边框 is checked: with the border off
@@ -91,7 +105,7 @@
                position and the width can be read without toggling the switch. -->
           <div class="border-row" id="borderRow">
             <div class="border-head">
-              <label class="border-label" for="borderWidth">边框宽度</label>
+              <label class="border-label" for="borderWidth" data-i18n="borderWidth">边框宽度</label>
               <output class="border-value" id="borderValue" for="borderWidth">80px</output>
             </div>
             <input type="range" class="border-range" id="borderWidth" min="0" max="500" step="10" value="80" />
@@ -99,13 +113,13 @@
           </div>
           <div class="action-row">
             <button class="btn btn-action btn-dl" id="btnDownload" type="button" disabled>
-              <span class="btn-label">保存图片</span>
+              <span class="btn-label" data-i18n="download">保存图片</span>
             </button>
             <button class="btn btn-action" id="btnCopyImage" type="button" disabled>
-              <span class="btn-label">复制图片</span>
+              <span class="btn-label" data-i18n="copyImage">复制图片</span>
             </button>
             <button class="btn btn-action" id="btnCopyName" type="button" disabled>
-              <span class="btn-label">复制字符串</span>
+              <span class="btn-label" data-i18n="copyName">复制字符串</span>
             </button>
           </div>
 

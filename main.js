@@ -5,7 +5,6 @@ import {
   btnCopyName,
   btnDownload,
   btnRandom,
-  canvas,
   generationForm,
   nameInput,
 } from "./ui/elements.js"
@@ -16,10 +15,12 @@ import {
   generate,
   random,
   randomName,
+  refreshLanguage,
   renderFor,
   rerender,
 } from "./ui/handlers.js"
 import { mountFeatures } from "./ui/features/host.js"
+import { subscribeLanguage } from "./ui/i18n.js"
 
 function handleAsync(action) {
   return (event) => {
@@ -38,9 +39,7 @@ btnCopyImage.addEventListener("click", handleAsync(copyImage))
 // collected from them, so a setting that is not bound yet would render with its
 // default instead of its control's value.
 mountFeatures({ rerender })
-
-// Keep a semantic canvas fallback for browsers that cannot render canvas pixels.
-canvas.textContent = "您的浏览器不支持 HTML5 Canvas。"
+subscribeLanguage(refreshLanguage)
 
 const initialName = randomName()
 nameInput.value = initialName

@@ -131,7 +131,8 @@ function mountFeatures(host) {
 
     for (const control of Object.values(context.controls)) {
       // `input` for a range: the preview must follow the handle while dragging.
-      const event = control.type === "range" ? "input" : "change"
+      // `click` for a button: a button action fires on activation, not change.
+      const event = control.type === "range" ? "input" : control.type === "button" ? "click" : "change"
       control.addEventListener(event, () => handleChange(feature))
     }
   }

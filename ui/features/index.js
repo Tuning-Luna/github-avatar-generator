@@ -3,6 +3,7 @@
 import { borderFeature } from "./border.js"
 import { symmetryFeature } from "./symmetry.js"
 import { backgroundFeature } from "./background.js"
+import { languageFeature } from "./language.js"
 
 /**
  * Every registered setting, in the order it appears in the control panel.
@@ -12,6 +13,6 @@ import { backgroundFeature } from "./background.js"
  * `index.html`. See `./registry.js` for the descriptor each module must satisfy
  * and `./host.js` for how they are bound to the DOM.
  */
-const FEATURES = Object.freeze([borderFeature, symmetryFeature, backgroundFeature])
+const FEATURES = Object.freeze([borderFeature, symmetryFeature, backgroundFeature, languageFeature])
 
 export { FEATURES }

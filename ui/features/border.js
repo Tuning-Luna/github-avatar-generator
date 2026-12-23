@@ -1,6 +1,7 @@
 // @ts-nocheck
 
 import { BORDER_MAX, BORDER_MIN, BORDER_STEP, DEFAULT_BORDER_SIZE } from "../../core/config.js"
+import { t } from "../i18n.js"
 import { borderGeometry } from "../export.js"
 
 /**
@@ -51,8 +52,8 @@ const borderFeature = {
     elements.row.classList.toggle("is-disabled", !enabled)
     elements.readout.textContent = `${width}px`
     const size = `${edge} × ${edge}px`
-    controls.width.setAttribute("aria-valuetext", `${width}px，导出尺寸 ${size}`)
-    elements.hint.textContent = `导出尺寸 ${size}`
+    controls.width.setAttribute("aria-valuetext", t("borderAriaValuetext", { width, size }))
+    elements.hint.textContent = t("exportSize", { size })
 
     // Native ranges expose no filled-track styling, so the fill share is handed
     // to CSS.

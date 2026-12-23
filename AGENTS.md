@@ -22,12 +22,14 @@ main.js (entry — form and button bindings, mounts the settings, init render)
         → ui/features/border.js
         → ui/features/symmetry.js
         → ui/features/background.js
+        → ui/features/language.js
       → ui/features/registry.js (the feature contract; no DOM, no state)
+  → ui/i18n.js       (zh/en copy table, static data-i18n bindings, language subscribers)
 
 Stylesheets (all in styles/, linked in index.html in cascade order)
   styles/tokens.css      — app-owned reference-derived color/type/spacing tokens
   styles/reset.css       — reset, accessible focus, reduced-motion base
-  styles/layout.css      — workspace panels, header and glass surface
+  styles/layout.css      — workspace panels, header, header actions and glass surface
   styles/canvas.css      — preview frame, canvas and generated seed label
   styles/controls.css    — form fields, buttons, checkbox and status
   styles/responsive.css  — desktop sticky preview and mobile layout
@@ -40,6 +42,8 @@ Stylesheets (all in styles/, linked in index.html in cascade order)
 - A feature owns its own controls' disabled state through `sync(ctx)`, which the host re-runs on mount, on any change and whenever the loading flag moves. That is why `添加边框` stays live during a render while `左右对称` and `更改背景色` do not: the border changes only the export, while the other two change the render, and a flip mid-render would have its own re-render dropped by `renderFor`, leaving the switch on and the canvas stale. `更改背景色` recolours the render without reshaping it, so the line is drawn at the render rather than at the shape.
 - `ui/features/registry.js` is deliberately free of DOM access and of module-level state — the host owns the one registry instance — so `tests/features.test.mjs` can assert the contract with plain objects. `tests/host.test.mjs` covers the DOM half against a stub that mirrors the ids in `index.html`.
 - A feature's control selectors and readouts live in its descriptor rather than in `ui/elements.js`, so deleting the module deletes its DOM references too. `ui/elements.js` holds only what the app shell owns.
+- `language.js` is a feature in the same manifest but not a render/export setting: it declares no option hooks, flips the language in `ui/i18n.js`, and re-runs every feature's `sync` so composed readouts (the border hint and `aria-valuetext`) are rewritten in the new language. The host binds `click` for `type="button"` controls, `input` for ranges and `change` for everything else. `ui/handlers.js` keeps the current status as a key and subscribes to language changes through `subscribeLanguage`, so the status, the blank-seed label and the canvas `aria-label` follow the toggle without a re-render.
+- All user-facing copy lives in `ui/i18n.js`, with Chinese as the default (`index.html` is `lang="zh-CN"`). Static markup binds a key through `data-i18n`, `data-i18n-placeholder`, `data-i18n-aria-label` or `data-i18n-title`; JavaScript calls `t(key, vars)` with `{name}` placeholders. New copy must be added to both tables, and a feature that composes visible text (like `border.js`) reads it through `t()` rather than hard-coding one language.
 
 ## Key conventions
 - `core/` and `ui/` hold JavaScript only; every stylesheet lives in `styles/`. The sheets are flat and independent (no `@import`, no `url()`), so their order in `index.html` is the cascade order.
@@ -59,11 +63,12 @@ Stylesheets (all in styles/, linked in index.html in cascade order)
 - 添加边框, 左右对称 and 更改背景色 are drawn as switches but stay `type="checkbox"` with `role="switch"`: the input itself is the track and its `::before` is the thumb, so keyboard handling, the `.checked` reads in the feature modules and the focus ring from `reset.css` all keep working. Their thumb colors are chosen for contrast against their tracks — white on `--primary` measures 1.71:1, which is why the checked thumb is `--on-primary` instead. `.switch-row` spaces them apart because adjacent settings at the default label gap read as one, and wraps them onto a second line at narrow widths rather than letting them crowd.
 - The width slider stays in place while 添加边框 is unchecked and is disabled instead of hidden: `border.sync()` sets `disabled` plus `.is-disabled` on the row, and the readout then reports the 1000 x 1000px a border-less export produces. It drives the preview through `--avatar-border-padding` rather than a re-render, which is also why the border declares no `onChange`. Percentage padding resolves against the containing block, not the element, so `.preview-cap` holds the 320px cap and `.preview-frame` stays at `width: 100%`; without that wrapper the preview border is proportionally too thick on wide viewports. Padding is deliberately excluded from the frame's transition so the preview never lags the handle.
 - The `checked` and numeric attributes in `index.html` are static pre-JS baselines, so the controls stay usable before modules run. Each feature module is the authoritative JS source and re-applies its own defaults on mount; `core/config.js` remains authoritative for the border bounds.
+- The header's `.header-bar` holds the eyebrow pill on the left and `.header-actions` on the right: the `#langToggle` button and the GitHub repository link (`https://github.com/Tuning-Luna/github-avatar-generator`, inline octocat SVG, `target="_blank"` with `rel="noopener noreferrer"`). The link is shell markup, not a feature. The toggle shows the language it would switch to (`EN` while Chinese, `中文` while English), updates its `aria-label`/`title` in `language.sync()`, and stays enabled during a render because switching copy never changes the avatar.
 
 ## Verification
 - Node tests are dependency-free and cover hash/color/pattern/rendering/export invariants; the mirrored pattern space is asserted exhaustively over all 32768 states rather than sampled, and the unmirrored one is asserted cell by cell so its byte allocation is pinned rather than described.
 - The two modes' difference is itself asserted, per family, over a fixed corpus — the property the unmirrored table exists to provide, and the one that failed silently when both modes shared a table.
-- The settings contract is covered in two layers: `tests/features.test.mjs` asserts the registry with plain objects, and `tests/host.test.mjs` asserts the DOM half — defaults applied, the right event bound per control type, readouts and preview padding set, option sets collected, and only a setting that changes the render re-rendering — against a stub whose id table mirrors `index.html`.
+- The settings contract is covered in two layers: `tests/features.test.mjs` asserts the registry with plain objects, and `tests/host.test.mjs` asserts the DOM half — defaults applied, the right event bound per control type, readouts and preview padding set, option sets collected, and only a setting that changes the render re-rendering — against a stub whose id table mirrors `index.html`. `tests/i18n.test.mjs` covers the copy table, placeholder interpolation, the four `data-i18n*` bindings and subscriber notifications; `host.test.mjs` covers the language toggle rewriting composed readouts without re-rendering.
 - Browser-only checks require a localhost server: clipboard permissions, downloads, keyboard submission, responsive layout at 320px through desktop widths, the visual result of 左右对称 on and off, and the same for 更改背景色 — which also decides whether the three switches still read as separate settings once they wrap.
 - Do not import, install, or modify the supplied `design-system/` directory; only selected reference styles are adapted into app-owned CSS.
 
@@ -75,6 +80,6 @@ Stylesheets (all in styles/, linked in index.html in cascade order)
 ## Codebase quirks
 - All app files use `// @ts-nocheck`; TypeScript is not configured.
 - `roundRect` is defined in `core/drawer.js` but is not currently used by the renderer, and `BORDER_RADIUS` in `core/config.js` is exported but imported nowhere. Both pre-date the settings registry.
-- PNG is the only export format; there are no history, persistence, theme, resolution, or live-generation controls. The three switches in the settings row are the whole settings surface.
+- PNG is the only export format; there are no history, persistence, theme, resolution, or live-generation controls. The three switches in the settings row are the whole render/export settings surface; the header also carries the language toggle and the GitHub repository link. The chosen language is not persisted across reloads.
 - `ui/handlers.js` exports `state` for inspection, but nothing imports it.
 - The reference design system has no runtime role in this app and must not become an application dependency.
