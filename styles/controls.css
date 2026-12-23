@@ -13,7 +13,7 @@ form {
 input[type="text"] {
   min-width: 0;
   flex: 1;
-  height: 44px;
+  height: var(--control-height);
   padding: 0 16px;
   border: 1px solid var(--outline);
   border-radius: var(--radius-panel);
@@ -44,7 +44,7 @@ input[type="text"]:read-only {
 .btn {
   position: relative;
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--control-height);
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
@@ -146,7 +146,7 @@ input[type="text"]:read-only {
 
 .switch-label {
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--control-height);
   align-items: center;
   gap: var(--space-2);
   color: var(--text);
@@ -354,8 +354,9 @@ input[type="text"]:read-only {
     flex-direction: column;
   }
 
-  /* Stacked, the input must keep its 44px height: `flex: 1` sets a 0 flex-basis,
-     which overrides `height` along the column axis and collapses the field. */
+  /* Stacked, the input must keep its control height: `flex: 1` sets a 0
+     flex-basis, which overrides `height` along the column axis and collapses
+     the field. */
   .input-row input[type="text"] {
     flex: none;
   }

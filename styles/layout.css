@@ -54,8 +54,8 @@
 
 .icon-btn {
   display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
   align-items: center;
   justify-content: center;
   padding: 0 12px;
