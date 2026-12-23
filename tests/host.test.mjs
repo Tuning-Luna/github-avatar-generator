@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { MARKUP } from "./support/markup.mjs"
 
 /**
  * The settings host wires the manifest to the markup: it resolves selectors,
@@ -8,33 +9,10 @@ import { test } from "node:test"
  * reachable from the DOM-free suites, and all of it is what a setting added
  * later relies on — so it is exercised here against a stub that is only as wide
  * as `ui/elements.js` and `ui/features/host.js` need.
+ *
+ * `MARKUP` lives in `tests/support/markup.mjs`; `tests/markup.test.mjs` checks
+ * it against the real `index.html`.
  */
-
-/**
- * The elements the app binds to, and their control types, as `index.html` has
- * them. A renamed id in the markup fails here rather than in the browser.
- */
-const MARKUP = {
-  "#cv": "canvas",
-  "#previewFrame": "div",
-  "#generationForm": "form",
-  "#nameInput": "text",
-  "#nameLabel": "p",
-  "#status": "p",
-  "#btnGenerate": "button",
-  "#btnRandom": "button",
-  "#btnDownload": "button",
-  "#btnCopyName": "button",
-  "#btnCopyImage": "button",
-  "#langToggle": "button",
-  "#whiteBorder": "checkbox",
-  "#symmetric": "checkbox",
-  "#invertBackground": "checkbox",
-  "#borderWidth": "range",
-  "#borderRow": "div",
-  "#borderValue": "output",
-  "#borderHint": "p",
-}
 
 function createElement(type) {
   const listeners = new Map()
