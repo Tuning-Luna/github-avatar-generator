@@ -1,43 +1,17 @@
 // @ts-nocheck
 
-import {
-  btnCopyImage,
-  btnCopyName,
-  btnDownload,
-  btnGenerate,
-  btnRandom,
-  canvas,
-  canvasFrame,
-  generationForm,
-  nameInput,
-  nameLabel,
-  status,
-} from "../elements.js"
+import { elements as ui } from "../elements.js"
 import { FEATURES } from "./index.js"
 import { createRegistry } from "./registry.js"
 
 /**
  * The app's settings host.
  *
- * It owns everything the registry deliberately does not: the shared DOM
- * references, selector resolution, change listeners, and the one place the
- * in-flight render flag is stored. Nothing here names a specific setting.
+ * It owns everything the registry deliberately does not: selector resolution,
+ * change listeners, and the one place the in-flight render flag is stored. The
+ * shared `ui` map is `ui/elements.js`'s frozen element table, read-only for
+ * features. Nothing here names a specific setting.
  */
-
-/** Elements the host owns and shares with features, read-only for them. */
-const ui = Object.freeze({
-  canvas,
-  canvasFrame,
-  generationForm,
-  nameInput,
-  nameLabel,
-  status,
-  btnGenerate,
-  btnRandom,
-  btnDownload,
-  btnCopyName,
-  btnCopyImage,
-})
 
 const registry = createRegistry()
 const contexts = new Map()
