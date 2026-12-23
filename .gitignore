@@ -4,4 +4,5 @@
 # Tooling and editor artifacts.
 /.vite
 /node_modules
+/.workbuddy-ai
 .DS_Store
